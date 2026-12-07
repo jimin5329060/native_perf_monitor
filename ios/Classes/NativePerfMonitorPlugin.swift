@@ -2,6 +2,7 @@ import Flutter
 import UIKit
 
 public class NativePerfMonitorPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
+    private var messageChannel:FlutterBasicMessageChannel?
     /// 事件通道出口，Dart 订阅之后才有值
     private var eventSink:FlutterEventSink?
     private var methodChannel: FlutterMethodChannel?
@@ -20,13 +21,19 @@ public class NativePerfMonitorPlugin: NSObject, FlutterPlugin, FlutterStreamHand
       // 通道名必须和 Dart 侧完全一致，否则收不到
       let channel = FlutterMethodChannel(name: "native_perf_monitor", binaryMessenger: registrar.messenger())
       let events = FlutterEventChannel(name: "native_perf_monitor/events", binaryMessenger:registrar.messenger())
-        
+      let messages = FlutterBasicMessageChannel(name: "native_perf_monitor/messages", binaryMessenger: registrar.messenger(), codec: FlutterStringCodec.sharedInstance())
       // 转存到实例上，detach 时才能清 handler
       instance.methodChannel = channel
       instance.eventChannel = events
-        
+      instance.messageChannel = messages
       registrar.addMethodCallDelegate(instance, channel: channel)
       events.setStreamHandler(instance)
+      messages.setMessageHandler{ message,reply in
+         let text = message as? String ?? ""
+         NSLog("[PerfMonitor] native got: %@", text)
+         reply("ios got:\(text)")
+      }
+      
       registrar.publish(instance)// ← 没有这行 detach 永远不会被调用
    }
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
@@ -44,6 +51,11 @@ public class NativePerfMonitorPlugin: NSObject, FlutterPlugin, FlutterStreamHand
           startJank(blockMs: ms, times: times, intervalMs: intervalMs)
           // 立刻返回，不阻塞通道；真正的卡顿在下一轮主线程消息里
           result("blocked \(ms)ms x \(times)")
+      case "nativePush":
+          messageChannel?.sendMessage("hello from ios"){ reply in
+              NSLog("[PerfMonitor] dart replied: %@", reply as? String ?? "<nil>")
+          }
+          result(nil)
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -131,6 +143,7 @@ public class NativePerfMonitorPlugin: NSObject, FlutterPlugin, FlutterStreamHand
      jankGeneration+=1
      methodChannel?.setMethodCallHandler(nil)
      eventChannel?.setStreamHandler(nil)
+     messageChannel?.setMessageHandler(nil)
   }
     
 }

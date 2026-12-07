@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:native_perf_monitor/native_perf_monitor.dart';
 
+import 'base_message_demo.dart';
+
 void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
@@ -27,7 +29,7 @@ class _HomePageState extends State<HomePage> {
 
   final List<Map> _rows = []; // 最近的事件
   StreamSubscription<dynamic>? _sub; // ← 关键：手动订阅，才能显式取消
-
+  final baseMessageDemo = BaseMessageDemo();
   @override
   void initState() {
     super.initState();
@@ -38,12 +40,16 @@ class _HomePageState extends State<HomePage> {
         if (_rows.length > 20) _rows.removeLast();
       });
     });
+    baseMessageDemo.init();
+
   }
+
 
   @override
   void dispose() {
     _sub?.cancel(); // ← 这一句会触发原生 onCancel
     super.dispose();
+    baseMessageDemo.dispose();
   }
 
   // Platform messages are asynchronous, so we initialize in an async method.
@@ -112,6 +118,24 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () => const MethodChannel('native_perf_monitor').invokeMethod('nativePush'),
+                      child: const Text('让原生推一条'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        var reply = await  baseMessageDemo.sendToNative('hello from flutter');
+                        debugPrint('Dart Received reply: $reply');
+                      },
+                      child: const Text('sendToNative'),
+                    )
+                  ],
+                ),
+
                 const SizedBox(height: 8),
                 Wrap(
 

@@ -8,12 +8,13 @@ import android.util.Log
 import android.view.Choreographer
 import android.view.WindowManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
-
+import io.flutter.plugin.common.StringCodec
 
 class NativePerfMonitorPlugin :
     FlutterPlugin,
@@ -32,6 +33,9 @@ class NativePerfMonitorPlugin :
     // 卡顿模拟用：主线程队列，阻塞任务挂在它上面
     private val mainHandler = Handler(Looper.getMainLooper())
     private var jankTask: Runnable? = null
+
+    // 类成员
+    private lateinit var messageChannel: BasicMessageChannel<String>
 
     private companion object {
         /** 拿不到刷新率时的兜底：按 60Hz 算，16.67ms */
@@ -93,6 +97,16 @@ class NativePerfMonitorPlugin :
                 stopFrameMonitoring()
             }
         })
+        messageChannel = BasicMessageChannel(
+            flutterPluginBinding.binaryMessenger,
+            "native_perf_monitor/messages",
+            StringCodec.INSTANCE
+        )
+        messageChannel.setMessageHandler { message, reply ->
+            Log.d("PerfMonitor", "Received message from Flutter: $message")
+            reply.reply("Received:reply = ${message}")
+        }
+
     }
 
     override fun onMethodCall(
@@ -113,6 +127,12 @@ class NativePerfMonitorPlugin :
                 startJank(ms, times, intervalMs.toLong())
                 // 立刻回，不阻塞通道；真正的卡顿在下一轮主线程消息里发生
                 result.success("blocked ${ms}ms x $times")
+            }
+            "nativePush"->{
+                messageChannel.send("-----Hello from Android------!"){
+                        reply ->
+                    Log.d("PerfMonitor", "Received reply from Flutter: $reply")
+                }
             }
             else -> result.notImplemented()
         }
@@ -169,5 +189,6 @@ class NativePerfMonitorPlugin :
         eventSink = null
         channel.setMethodCallHandler(null)
         eventChannel.setStreamHandler(null)
+        messageChannel.setMessageHandler(null)
     }
 }
