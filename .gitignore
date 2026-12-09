@@ -36,3 +36,4 @@ migrate_working_dir/
 # 本地工具目录与个人笔记 —— 不进仓库、不发 pub.dev
 /.workbuddy/
 /docs/
+/example/ios/build/
