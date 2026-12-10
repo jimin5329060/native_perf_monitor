@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-import 'dart:async';
 
+import 'dart:async';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:native_perf_monitor/native_perf_monitor.dart';
-
-import 'base_message_demo.dart';
 
 void main() => runApp(const MyApp());
 
@@ -24,23 +22,19 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  String _pingStr = 'Unknown';
   final _nativePerfMonitorPlugin = NativePerfMonitor();
-
   final List<Map> _rows = []; // 最近的事件
   StreamSubscription<dynamic>? _sub; // ← 关键：手动订阅，才能显式取消
-  final baseMessageDemo = BaseMessageDemo();
   @override
   void initState() {
     super.initState();
-    initPlatformState();
     _sub = _nativePerfMonitorPlugin.events().listen((event) {
+      debugPrint('event = $event');
       setState(() {
         _rows.insert(0, event as Map);
         if (_rows.length > 20) _rows.removeLast();
       });
     });
-    baseMessageDemo.init();
 
   }
 
@@ -49,32 +43,9 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _sub?.cancel(); // ← 这一句会触发原生 onCancel
     super.dispose();
-    baseMessageDemo.dispose();
   }
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> initPlatformState() async {
-    String pingStr;
-    // Platform messages may fail, so we use a try/catch PlatformException.
-    // We also handle the message potentially returning null.
-    try {
-      pingStr =
-          await _nativePerfMonitorPlugin.ping('hello') ??
-          'Unknown platform version';
-    } on PlatformException {
-      pingStr = 'Failed to get platform version.';
-    }
-    debugPrint('pingStr = $pingStr');
 
-    // If the widget was removed from the tree while the asynchronous platform
-    // message was in flight, we want to discard the reply rather than calling
-    // setState to update our non-existent appearance.
-    if (!mounted) return;
-
-    setState(() {
-      _pingStr = pingStr;
-    });
-  }
 
   /// 制造卡顿：阻塞 ms 毫秒，重复 times 次，间隔 intervalMs
   Future<void> _jank(int ms, int times, int intervalMs) async {
@@ -92,33 +63,10 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(title: const Text('Plugin example app')),
       body: Column(
         children: [
-          // ── 顶部固定区：ping 结果 + 两个按钮 + 计数
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
               children: [
-                Text('ping: $_pingStr'),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () => initPlatformState(),
-                      child: const Text('重新 ping'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              const Scaffold(body: Center(child: Text('第二页'))),
-                        ),
-                      ),
-                      child: const Text('push 新页面'),
-                    ),
-                  ],
-                ),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -128,8 +76,8 @@ class _HomePageState extends State<HomePage> {
                     ),
                     ElevatedButton(
                       onPressed: () async {
-                        var reply = await  baseMessageDemo.sendToNative('hello from flutter');
-                        debugPrint('Dart Received reply: $reply');
+                        // var reply = await  baseMessageDemo.sendToNative('hello from flutter');
+                        // debugPrint('Dart Received reply: $reply');
                       },
                       child: const Text('sendToNative'),
                     )
@@ -164,7 +112,6 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
           const Divider(height: 1),
-
           // ── 列表区：每条事件一行
           Expanded(
             child: ListView.builder(

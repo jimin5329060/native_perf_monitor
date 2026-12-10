@@ -4,18 +4,20 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'native_perf_monitor'
-  s.version          = '0.0.1'
-  s.summary          = 'A new Flutter project.'
+  s.version          = '1.0.0'
+  s.summary          = 'A Flutter plugin for monitoring native UI performance on Android and iOS,
+                          reporting main-thread jank events through method and event channels.'
   s.description      = <<-DESC
-A new Flutter project.
+A Flutter plugin for monitoring native UI performance on Android and iOS,
+                          reporting main-thread jank events through method and event channels.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/jimin5329060/native_perf_monitor'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'Jimin' => '15899650970@163.com' }
   s.source           = { :path => '.' }
   s.source_files = 'native_perf_monitor/Sources/native_perf_monitor/**/*.swift'
   s.dependency 'Flutter'
-  s.platform = :ios, '13.0'
+  s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

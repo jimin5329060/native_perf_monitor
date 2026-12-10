@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
   name: "native_perf_monitor",
   platforms: [
-    .iOS("13.0")
+    .iOS("15.0")
   ],
   products: [
     // 插件名含下划线，library 名必须用中划线版本

@@ -23,14 +23,6 @@ abstract class NativePerfMonitorPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<String?> getPlatformVersion() {
-    throw UnimplementedError('platformVersion() has not been implemented.');
-  }
-
-  Future<String?> ping(String input) {
-    throw UnimplementedError('ping() has not been implemented.');
-  }
-
   Stream<dynamic> events() {
     throw UnimplementedError('events() has not been implemented.');
   }

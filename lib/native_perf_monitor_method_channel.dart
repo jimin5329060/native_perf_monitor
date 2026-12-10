@@ -11,19 +11,6 @@ class MethodChannelNativePerfMonitor extends NativePerfMonitorPlatform {
   late final Stream<dynamic> _events = const EventChannel(
     'native_perf_monitor/events',
   ).receiveBroadcastStream();
-  @override
-  Future<String?> getPlatformVersion() async {
-    final version = await methodChannel.invokeMethod<String>(
-      'getPlatformVersion',
-    );
-    return version;
-  }
-
-  @override
-  Future<String?> ping(String input) {
-    // TODO: implement ping
-    return methodChannel.invokeMethod<String>('ping', {'input': input});
-  }
 
   @override
   Stream<dynamic> events() => _events;

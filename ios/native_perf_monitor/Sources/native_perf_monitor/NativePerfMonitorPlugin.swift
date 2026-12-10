@@ -38,11 +38,6 @@ public class NativePerfMonitorPlugin: NSObject, FlutterPlugin, FlutterStreamHand
    }
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
       switch call.method {
-      case "ping":
-        let input = (call.arguments as? [String: Any])?["input"] as? String ?? ""
-        result("\(input) from ios")
-      case "getPlatformVersion":
-        result("iOS " + UIDevice.current.systemVersion)
       case "simulateJank":
           let args = call.arguments as?[String:Any]
           let ms = args?["ms"] as? Int ?? 80

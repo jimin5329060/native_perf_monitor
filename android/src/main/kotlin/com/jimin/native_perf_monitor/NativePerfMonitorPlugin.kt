@@ -114,11 +114,6 @@ class NativePerfMonitorPlugin :
         result: Result
     ) {
         when (call.method) {
-            "getPlatformVersion" -> result.success("Android ${Build.VERSION.RELEASE}")
-            "ping" -> {
-                val input = call.argument<String>("input")
-                result.success("$input from android")
-            }
             // 在主线程阻塞，用来制造可观测的卡顿
             "simulateJank" -> {
                 val ms = call.argument<Int>("ms") ?: 80
@@ -133,6 +128,7 @@ class NativePerfMonitorPlugin :
                         reply ->
                     Log.d("PerfMonitor", "Received reply from Flutter: $reply")
                 }
+                result.success(null)
             }
             else -> result.notImplemented()
         }
