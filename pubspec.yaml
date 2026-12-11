@@ -8,8 +8,8 @@ issue_tracker: https://github.com/jimin5329060/native_perf_monitor/issues
 topics: [flutter, performance, android, ios, monitoring]
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
 
 dependencies:
   flutter:
@@ -41,6 +41,8 @@ flutter:
         package: com.jimin.native_perf_monitor
         pluginClass: NativePerfMonitorPlugin
       ios:
+        pluginClass: NativePerfMonitorPlugin
+      ohos:
         pluginClass: NativePerfMonitorPlugin
 
   # To add assets to your plugin package, add an assets section, like this:
